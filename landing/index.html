@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streamline — Your AI Agent, Deployed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080a;
+  --surface: #0d0f13;
+  --border: #1a1d24;
+  --text: #e8eaed;
+  --muted: #7e8594;
+  --accent: #6c5ce7;
+  --accent-glow: rgba(108,92,231,0.3);
+  --green: #00c853;
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ambient glow */
+.ambient {
+  position: fixed;
+  top: -40vh;
+  left: -20vw;
+  width: 80vw;
+  height: 80vh;
+  background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: pulseGlow 8s ease-in-out infinite;
+}
+.ambient-2 {
+  position: fixed;
+  bottom: -30vh;
+  right: -20vw;
+  width: 60vw;
+  height: 60vh;
+  background: radial-gradient(ellipse at center, rgba(0,200,83,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: pulseGlow 12s ease-in-out infinite reverse;
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* Nav */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  background: rgba(7,8,10,0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-mark {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.nav-links {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  border: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: #fff;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px var(--accent-glow);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover {
+  border-color: var(--muted);
+  background: rgba(255,255,255,0.03);
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(108,92,231,0.1);
+  border: 1px solid rgba(108,92,231,0.2);
+  border-radius: 100px;
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 32px;
+  animation: fadeInUp 0.8s ease;
+}
+.hero h1 {
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin-bottom: 24px;
+  animation: fadeInUp 0.8s ease 0.1s both;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, #6c5ce7, #a78bfa, #ec4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  color: var(--muted);
+  max-width: 600px;
+  margin-bottom: 40px;
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeInUp 0.8s ease 0.3s both;
+}
+.hero-btns .btn { padding: 14px 32px; font-size: 1rem; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Stats bar */
+.stats {
+  display: flex;
+  gap: 48px;
+  justify-content: center;
+  padding: 40px 24px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 2;
+  flex-wrap: wrap;
+}
+.stat-item { text-align: center; }
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Sections */
+section { position: relative; z-index: 2; padding: 100px 24px; max-width: 1200px; margin: 0 auto; }
+.section-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.section-sub {
+  color: var(--muted);
+  font-size: 1.1rem;
+  text-align: center;
+  margin-bottom: 64px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* How it works */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+.step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 40px 32px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.step:hover {
+  border-color: rgba(108,92,231,0.3);
+  transform: translateY(-4px);
+}
+.step::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.step:hover::before { opacity: 1; }
+.step-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.step h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.step p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* Pricing */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.plan {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 48px 32px;
+  transition: all 0.3s;
+  position: relative;
+}
+.plan:hover {
+  transform: translateY(-4px);
+}
+.plan.featured {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(108,92,231,0.05), var(--surface));
+  box-shadow: 0 0 40px var(--accent-glow);
+}
+.plan.featured::before {
+  content: 'Most Popular';
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 12px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.plan-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.plan-price {
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+.plan-price span {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.plan-desc {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 32px;
+}
+.plan-features {
+  list-style: none;
+  margin-bottom: 32px;
+}
+.plan-features li {
+  padding: 8px 0;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plan-features li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 700;
+}
+.plan .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Chat widget preview */
+.widget-preview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.widget-preview-text h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+.widget-preview-text p {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.code-snippet {
+  background: #000;
+  border-radius: var(--radius);
+  padding: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: var(--text);
+  position: relative;
+}
+.code-snippet .comment { color: #6b7280; }
+.code-snippet .keyword { color: #a78bfa; }
+.code-snippet .string { color: #00c853; }
+.code-snippet .tag { color: #ec4899; }
+
+/* Chat mock */
+.chat-mock {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.chat-msg {
+  max-width: 80%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  animation: fadeInUp 0.3s ease;
+}
+.chat-msg.bot {
+  background: rgba(108,92,231,0.15);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+.chat-msg.user {
+  background: rgba(255,255,255,0.06);
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+.chat-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chat-input input {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 0.9rem;
+  outline: none;
+}
+.chat-input input:focus { border-color: var(--accent); }
+.chat-input button {
+  padding: 10px 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Footer */
+footer {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--border);
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+footer a { color: var(--text); text-decoration: none; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-links a:not(.btn) { display: none; }
+  .widget-preview { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 2.5rem; }
+  .stats { gap: 24px; }
+  .stat-number { font-size: 1.8rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="ambient-2"></div>
+
+<nav id="nav">
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    Streamline
+  </div>
+  <div class="nav-links">
+    <a href="#how">How it Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#widget">Widget</a>
+    <a href="#" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-tag">⚡ Deploy in seconds · Powered by Fly.io</div>
+  <h1>Your <span>AI Agent</span><br>for every customer</h1>
+  <p>Give each customer their own AI agent — with Telegram, website chat, and a custom soul. Deploy instantly, scale globally, pay peanuts.</p>
+  <div class="hero-btns">
+    <a href="#pricing" class="btn btn-primary">See Pricing →</a>
+    <a href="#how" class="btn btn-outline">How it Works</a>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat-item">
+    <div class="stat-number" style="color:var(--accent)">$1.80</div>
+    <div class="stat-label">per agent / month</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" style="color:var(--green)">3s</div>
+    <div class="stat-label">deploy time</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" style="color:#a78bfa">35</div>
+    <div class="stat-label">global regions</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" style="color:#ec4899">∞</div>
+    <div class="stat-label">scalable</div>
+  </div>
+</div>
+
+<!-- How it Works -->
+<section id="how">
+  <h2 class="section-title">Deploy in 3 steps</h2>
+  <p class="section-sub">From zero to a working AI agent that talks to your customers via Telegram and your website.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-number">01</div>
+      <h3>Choose your plan</h3>
+      <p>Pick the plan that fits your business. Pay monthly. Cancel anytime. No hidden fees, no contracts, no BS.</p>
+    </div>
+    <div class="step">
+      <div class="step-number">02</div>
+      <h3>We deploy your agent</h3>
+      <p>Our system spins up a dedicated AI agent on Fly.io — your own Telegram bot, website chat widget, and custom personality. Takes 3 seconds.</p>
+    </div>
+    <div class="step">
+      <div class="step-number">03</div>
+      <h3>Talk to your customers</h3>
+      <p>Your agent handles support, sales, onboarding — whatever you need. It learns your business and gets better every day.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing">
+  <h2 class="section-title">Simple pricing</h2>
+  <p class="section-sub">One price per agent. Volume discounts for 10+ agents. No surprises.</p>
+  <div class="pricing-grid">
+    <div class="plan">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">$29 <span>/mo</span></div>
+      <div class="plan-desc">For solopreneurs testing the waters</div>
+      <ul class="plan-features">
+        <li>1 AI Agent</li>
+        <li>Telegram integration</li>
+        <li>Website chat widget</li>
+        <li>Custom SOUL personality</li>
+        <li>Email support</li>
+      </ul>
+      <a href="#" class="btn btn-outline">Get Started</a>
+    </div>
+    <div class="plan featured">
+      <div class="plan-name">Business</div>
+      <div class="plan-price">$79 <span>/mo</span></div>
+      <div class="plan-desc">For growing teams who need results</div>
+      <ul class="plan-features">
+        <li>3 AI Agents</li>
+        <li>Telegram + WhatsApp</li>
+        <li>Website chat widget</li>
+        <li>Custom SOUL + knowledge base</li>
+        <li>Priority support</li>
+        <li>Analytics dashboard</li>
+      </ul>
+      <a href="#" class="btn btn-primary">Get Started</a>
+    </div>
+    <div class="plan">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price">$199 <span>/mo</span></div>
+      <div class="plan-desc">For agencies and large operations</div>
+      <ul class="plan-features">
+        <li>10 AI Agents</li>
+        <li>All platforms</li>
+        <li>White-label widget</li>
+        <li>Custom model routing</li>
+        <li>Dedicated support</li>
+        <li>API access</li>
+        <li>Custom integrations</li>
+      </ul>
+      <a href="#" class="btn btn-outline">Contact Sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- Widget Preview -->
+<section id="widget">
+  <div class="widget-preview">
+    <div>
+      <div class="widget-preview-text">
+        <h2>Your agent, on your website</h2>
+        <p>One line of code. Your customers get a smart chat widget connected to their dedicated AI agent. Handles support, sales, and onboarding 24/7.</p>
+      </div>
+      <div class="code-snippet">
+        <span class="comment">&lt;!-- Add this to your site --&gt;</span><br>
+        <span class="tag">&lt;script&gt;</span><br>
+        &nbsp;&nbsp;<span class="keyword">const</span> agent = <span class="keyword">new</span> StreamlineAgent({<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;token: <span class="string">'sk_...'</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;theme: <span class="string">'dark'</span><br>
+        &nbsp;&nbsp;})<br>
+        &nbsp;&nbsp;agent.mount()<br>
+        <span class="tag">&lt;/script&gt;</span>
+      </div>
+    </div>
+    <div>
+      <div class="chat-mock">
+        <div class="chat-msg bot">Hey there! I'm your AI agent. How can I help your customers today?</div>
+        <div class="chat-msg user">I need help with onboarding</div>
+        <div class="chat-msg bot">Got you covered! I can handle signups, answer FAQs, and even qualify leads. What's your business about?</div>
+        <div class="chat-input">
+          <input type="text" placeholder="Type a message..." disabled>
+          <button disabled>Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Streamline — Built by <a href="#">Samantha</a></p>
+</footer>
+
+<script>
+// Navbar shadow on scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+});
+</script>
+</body>
+</html>

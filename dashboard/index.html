@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streamline — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080a;
+  --surface: #0d0f13;
+  --surface-hover: #12151c;
+  --border: #1a1d24;
+  --text: #e8eaed;
+  --muted: #7e8594;
+  --accent: #6c5ce7;
+  --accent-glow: rgba(108,92,231,0.35);
+  --green: #00c853;
+  --green-dim: rgba(0,200,83,0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.12);
+  --yellow: #eab308;
+  --yellow-dim: rgba(234,179,8,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --sidebar-w: 260px;
+  --header-h: 64px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Ambient glows */
+.ambient-1 {
+  position: fixed;
+  top: -30vh;
+  left: -10vw;
+  width: 60vw;
+  height: 60vh;
+  background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: pulseGlow 8s ease-in-out infinite;
+}
+.ambient-2 {
+  position: fixed;
+  bottom: -20vh;
+  right: -15vw;
+  width: 50vw;
+  height: 50vh;
+  background: radial-gradient(ellipse at center, rgba(0,200,83,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: pulseGlow 12s ease-in-out infinite reverse;
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  z-index: 100;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  min-height: var(--header-h);
+}
+
+.logo-mark {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+.logo-text span { color: var(--muted); font-weight: 500; }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+.nav-item:hover {
+  color: var(--text);
+  background: rgba(255,255,255,0.04);
+}
+.nav-item.active {
+  color: var(--accent);
+  background: rgba(108,92,231,0.1);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.nav-item svg {
+  width: 20px; height: 20px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+.nav-item.active svg { opacity: 1; }
+.nav-item .badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+
+.sidebar-footer {
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.user-card:hover { background: rgba(255,255,255,0.04); }
+.user-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 0.85rem; font-weight: 600; }
+.user-role { font-size: 0.75rem; color: var(--muted); }
+
+/* ===== MAIN ===== */
+.main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+
+/* Top header bar */
+.topbar {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(7,8,10,0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.topbar-left h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.page-indicator {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 4px 10px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 100px;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.topbar-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.topbar-btn:hover {
+  color: var(--text);
+  border-color: var(--muted);
+  background: rgba(255,255,255,0.03);
+}
+.topbar-btn.notif { position: relative; }
+.topbar-btn.notif::after {
+  content: '';
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* Mobile hamburger */
+.hamburger {
+  display: none;
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+/* Content */
+.content {
+  padding: 28px 32px 60px;
+  max-width: 1400px;
+}
+
+/* ===== STATS CARDS ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.5s ease both;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card:nth-child(1) { animation-delay: 0.05s; }
+.stat-card:nth-child(2) { animation-delay: 0.1s; }
+.stat-card:nth-child(3) { animation-delay: 0.15s; }
+.stat-card:nth-child(4) { animation-delay: 0.2s; }
+.stat-card:hover {
+  border-color: rgba(108,92,231,0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.stat-card:hover::before { opacity: 0.6; }
+.stat-card-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-size: 18px;
+}
+.stat-card-icon.purple { background: rgba(108,92,231,0.12); color: var(--accent); }
+.stat-card-icon.green { background: var(--green-dim); color: var(--green); }
+.stat-card-icon.yellow { background: var(--yellow-dim); color: var(--yellow); }
+.stat-card-icon.red { background: var(--red-dim); color: var(--red); }
+.stat-card-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.stat-card-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.stat-card-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+.stat-card-change.up { color: var(--green); background: var(--green-dim); }
+.stat-card-change.down { color: var(--red); background: var(--red-dim); }
+
+/* ===== SECTION TABS ===== */
+.section-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  width: fit-content;
+}
+.section-tab {
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+.section-tab:hover { color: var(--text); }
+.section-tab.active {
+  color: var(--text);
+  background: rgba(108,92,231,0.12);
+}
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.section-header h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.section-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ===== TABLE ===== */
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.5s ease 0.25s both;
+}
+.table-card:hover { border-color: rgba(108,92,231,0.15); }
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+thead th {
+  padding: 14px 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid rgba(26,29,36,0.5);
+  transition: background 0.2s ease;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(108,92,231,0.04); }
+tbody td {
+  padding: 14px 20px;
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+
+/* Agent name cell */
+.agent-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.agent-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+.agent-avatar.tg { background: rgba(0,200,83,0.12); color: var(--green); }
+.agent-avatar.web { background: rgba(108,92,231,0.12); color: var(--accent); }
+.agent-avatar.bot { background: rgba(234,179,8,0.12); color: var(--yellow); }
+.agent-name { font-weight: 600; }
+.agent-desc { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.status-badge .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+}
+.status-badge.online { background: var(--green-dim); color: var(--green); }
+.status-badge.online .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.status-badge.offline { background: rgba(126,133,148,0.12); color: var(--muted); }
+.status-badge.offline .dot { background: var(--muted); }
+.status-badge.error { background: var(--red-dim); color: var(--red); }
+.status-badge.error .dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+/* Platform tag */
+.platform-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.platform-tag svg { width: 14px; height: 14px; }
+
+/* Action buttons */
+.action-btn {
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+}
+.action-btn:hover {
+  border-color: var(--muted);
+  color: var(--text);
+  background: rgba(255,255,255,0.04);
+}
+.action-btn.danger:hover { border-color: var(--red); color: var(--red); }
+.action-btns { display: flex; gap: 4px; }
+
+/* ===== BILLING SECTION ===== */
+.billing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.billing-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.5s ease 0.3s both;
+}
+.billing-card:hover { border-color: rgba(108,92,231,0.2); }
+.billing-card.full { grid-column: 1 / -1; }
+
+.billing-card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.plan-price {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  margin-top: 8px;
+}
+.plan-price small {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.plan-features {
+  list-style: none;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plan-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.plan-features li::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.payment-method {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-top: 12px;
+}
+.payment-card-brand {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.payment-card-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.payment-expiry {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* Usage bar */
+.usage-item { margin-bottom: 16px; }
+.usage-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+}
+.usage-label { color: var(--muted); font-weight: 500; }
+.usage-value { font-weight: 600; }
+.usage-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.usage-bar-fill {
+  height: 100%;
+  border-radius: 100px;
+  background: linear-gradient(90deg, var(--accent), #a78bfa);
+  transition: width 1s ease;
+}
+
+/* ===== SETTINGS ===== */
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  animation: fadeInUp 0.5s ease 0.35s both;
+  margin-bottom: 16px;
+}
+.settings-card:hover { border-color: rgba(108,92,231,0.15); }
+.settings-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.settings-card-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.form-group {
+  margin-bottom: 18px;
+}
+.form-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--muted);
+}
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  outline: none;
+}
+.form-input:focus,
+.form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108,92,231,0.15);
+}
+.form-input::placeholder { color: var(--muted); }
+.form-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237e8594' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.form-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(26,29,36,0.5);
+}
+.form-toggle:last-child { border-bottom: none; }
+.form-toggle-info { flex: 1; }
+.form-toggle-label { font-size: 0.88rem; font-weight: 500; }
+.form-toggle-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.toggle-switch {
+  width: 44px; height: 24px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 100px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--accent); }
+.toggle-switch .knob {
+  width: 18px; height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px; left: 3px;
+  transition: transform 0.3s ease;
+}
+.toggle-switch.on .knob { transform: translateX(20px); }
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: #fff;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px var(--accent-glow);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover {
+  border-color: var(--muted);
+  background: rgba(255,255,255,0.03);
+}
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+}
+.btn-ghost:hover { color: var(--text); }
+.btn-success {
+  background: var(--green);
+  color: #000;
+  font-weight: 700;
+}
+.btn-success:hover {
+  box-shadow: 0 0 24px rgba(0,200,83,0.3);
+  transform: translateY(-2px);
+}
+
+/* Stripe CTA - special */
+.stripe-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(135deg, rgba(108,92,231,0.08), rgba(167,139,250,0.04));
+  border: 1px solid rgba(108,92,231,0.2);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-top: 20px;
+  transition: all 0.3s ease;
+  flex-wrap: wrap;
+}
+.stripe-cta:hover {
+  border-color: rgba(108,92,231,0.4);
+  box-shadow: 0 0 30px rgba(108,92,231,0.08);
+}
+.stripe-cta-info h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.stripe-cta-info p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.stripe-cta .btn {
+  padding: 12px 28px;
+  font-size: 0.95rem;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ===== SECTIONS (show/hide) ===== */
+.page-section {
+  display: none;
+  animation: fadeInUp 0.4s ease both;
+}
+.page-section.active {
+  display: block;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .billing-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 0 60px rgba(0,0,0,0.5);
+  }
+  .hamburger { display: flex; }
+  .main { margin-left: 0; }
+  .content { padding: 20px 16px; }
+  .topbar { padding: 0 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .section-tabs { width: 100%; overflow-x: auto; }
+  .stripe-cta { flex-direction: column; text-align: center; }
+  .billing-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient glows -->
+<div class="ambient-1"></div>
+<div class="ambient-2"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">S</div>
+    <div class="logo-text">Streamline <span>Manager</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-section="dashboard" onclick="switchSection('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" data-section="agents" onclick="switchSection('agents')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Agents
+      <span class="badge">3</span>
+    </button>
+    <button class="nav-item" data-section="billing" onclick="switchSection('billing')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Billing
+    </button>
+    <button class="nav-item" data-section="settings" onclick="switchSection('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      Settings
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">JD</div>
+      <div class="user-info">
+        <div class="user-name">Jane Doe</div>
+        <div class="user-role">Admin · acme.co</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h2 id="pageTitle">Dashboard</h2>
+      <span class="page-indicator">Overview</span>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn notif" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="topbar-btn" title="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== CONTENT ===== -->
+  <div class="content">
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <div class="page-section active" id="section-dashboard">
+      <!-- Stats cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-icon purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div class="stat-card-value">12</div>
+          <div class="stat-card-label">Active Agents</div>
+          <span class="stat-card-change up">↑ 3 this month</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="stat-card-value">8,429</div>
+          <div class="stat-card-label">Total Conversations</div>
+          <span class="stat-card-change up">↑ 12.4%</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon yellow">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="stat-card-value">$1,247</div>
+          <div class="stat-card-label">Monthly Spend</div>
+          <span class="stat-card-change down">↑ 8.1%</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-card-value">1.2s</div>
+          <div class="stat-card-label">Avg Response Time</div>
+          <span class="stat-card-change down">↓ 0.3s</span>
+        </div>
+      </div>
+
+      <!-- Quick agent overview -->
+      <div class="section-header">
+        <h3>Recent Agents</h3>
+        <div class="section-actions">
+          <button class="btn btn-outline btn-sm" onclick="switchSection('agents')">View All</button>
+          <button class="btn btn-primary btn-sm">+ New Agent</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Status</th>
+                <th>Platform</th>
+                <th>Last Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar tg">S</div>
+                    <div>
+                      <div class="agent-name">SupportBot</div>
+                      <div class="agent-desc">Customer support assistant</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge online"><span class="dot"></span>Online</span></td>
+                <td><span class="platform-tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.424c-.004.066-.02.152-.04.238l-1.726 8.298c-.133.64-.509.796-.934.615l-3.692-2.72-.99.957c-.26.253-.48.47-.738.47-.453 0-.414-.176-.586-.633l-1.335-4.378-2.575-.799c-.533-.17-.573-.512.038-.752l9.97-3.839c.468-.175.922-.018.608.52z"/></svg> Telegram</span></td>
+                <td><span style="color:var(--muted);font-size:0.82rem;">2 min ago</span></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn" title="Edit">✎</button>
+                    <button class="action-btn" title="Pause">⏸</button>
+                    <button class="action-btn danger" title="Delete">✕</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar web">O</div>
+                    <div>
+                      <div class="agent-name">OrderAssist</div>
+                      <div class="agent-desc">Order tracking & management</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge online"><span class="dot"></span>Online</span></td>
+                <td><span class="platform-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Web</span></td>
+                <td><span style="color:var(--muted);font-size:0.82rem;">5 min ago</span></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn" title="Edit">✎</button>
+                    <button class="action-btn" title="Pause">⏸</button>
+                    <button class="action-btn danger" title="Delete">✕</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar bot">L</div>
+                    <div>
+                      <div class="agent-name">LeadGenius</div>
+                      <div class="agent-desc">Lead qualification & outreach</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge error"><span class="dot"></span>Error</span></td>
+                <td><span class="platform-tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.424c-.004.066-.02.152-.04.238l-1.726 8.298c-.133.64-.509.796-.934.615l-3.692-2.72-.99.957c-.26.253-.48.47-.738.47-.453 0-.414-.176-.586-.633l-1.335-4.378-2.575-.799c-.533-.17-.573-.512.038-.752l9.97-3.839c.468-.175.922-.018.608.52z"/></svg> Telegram</span></td>
+                <td><span style="color:var(--red);font-size:0.82rem;">1 hour ago</span></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn" title="Edit">✎</button>
+                    <button class="action-btn" title="Restart">↻</button>
+                    <button class="action-btn danger" title="Delete">✕</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AGENTS SECTION ===== -->
+    <div class="page-section" id="section-agents">
+      <div class="section-header">
+        <h3>All Agents</h3>
+        <div class="section-actions">
+          <button class="btn btn-outline btn-sm">Filter</button>
+          <button class="btn btn-primary btn-sm">+ Create Agent</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Status</th>
+                <th>Platform</th>
+                <th>Last Active</th>
+                <th>Conversations</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar tg">S</div>
+                    <div>
+                      <div class="agent-name">SupportBot</div>
+                      <div class="agent-desc">Customer support assistant</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge online"><span class="dot"></span>Online</span></td>
+                <td><span class="platform-tag">Telegram</span></td>
+                <td><span style="color:var(--muted);font-size:0.82rem;">2 min ago</span></td>
+                <td><span style="font-weight:600;">4,281</span></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn" title="Edit">✎</button>
+                    <button class="action-btn" title="Pause">⏸</button>
+                    <button class="action-btn danger" title="Delete">✕</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar web">O</div>
+                    <div>
+                      <div class="agent-name">OrderAssist</div>
+                      <div class="agent-desc">Order tracking & management</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge online"><span class="dot"></span>Online</span></td>
+                <td><span class="platform-tag">Web</span></td>
+                <td><span style="color:var(--muted);font-size:0.82rem;">5 min ago</span></td>
+                <td><span style="font-weight:600;">2,845</span></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn" title="Edit">✎</button>
+                    <button class="action-btn" title="Pause">⏸</button>
+                    <button class="action-btn danger" title="Delete">✕</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar bot">L</div>
+                    <div>
+                      <div class="agent-name">LeadGenius</div>
+                      <div class="agent-desc">Lead qualification & outreach</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge error"><span class="dot"></span>Error</span></td>
+                <td><span class="platform-tag">Telegram</span></td>
+                <td><span style="color:var(--red);font-size:0.82rem;">1 hour ago</span></td>
+                <td><span style="font-weight:600;">1,203</span></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn" title="Edit">✎</button>
+                    <button class="action-btn" title="Restart">↻</button>
+                    <button class="action-btn danger" title="Delete">✕</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar web">H</div>
+                    <div>
+                      <div class="agent-name">HelpDeskAI</div>
+                      <div class="agent-desc">Ticket resolution bot</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="status-badge offline"><span class="dot"></span>Offline</span></td>
+                <td><span class="platform-tag">Web</span></td>
+                <td><span style="color:var(--muted);font-size:0.82rem;">3 days ago</span></td>
+                <td><span style="font-weight:600;">100</span></td>
+                <td>
+                  <div class="action-btns">
+                    <button class="action-btn" title="Edit">✎</button>
+                    <button class="action-btn" title="Start">▶</button>
+                    <button class="action-btn danger" title="Delete">✕</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BILLING SECTION ===== -->
+    <div class="page-section" id="section-billing">
+      <div class="billing-grid">
+        <!-- Current Plan -->
+        <div class="billing-card">
+          <div class="billing-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Current Plan
+          </div>
+          <div class="plan-name">🚀 Growth</div>
+          <div class="plan-price">$99 <small>/ month</small></div>
+          <ul class="plan-features">
+            <li>Up to 10 AI agents</li>
+            <li>100K conversations / month</li>
+            <li>Telegram + Web platforms</li>
+            <li>Priority support</li>
+            <li>Custom branding</li>
+          </ul>
+          <div style="margin-top:20px;display:flex;gap:8px;">
+            <button class="btn btn-outline btn-sm">Change Plan</button>
+            <button class="btn btn-outline btn-sm">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Usage -->
+        <div class="billing-card">
+          <div class="billing-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Usage This Month
+          </div>
+          <div class="usage-item">
+            <div class="usage-header">
+              <span class="usage-label">Agent Limit</span>
+              <span class="usage-value">3 / 10</span>
+            </div>
+            <div class="usage-bar"><div class="usage-bar-fill" style="width:30%"></div></div>
+          </div>
+          <div class="usage-item">
+            <div class="usage-header">
+              <span class="usage-label">Conversations</span>
+              <span class="usage-value">8,429 / 100,000</span>
+            </div>
+            <div class="usage-bar"><div class="usage-bar-fill" style="width:8.4%"></div></div>
+          </div>
+          <div class="usage-item">
+            <div class="usage-header">
+              <span class="usage-label">API Calls</span>
+              <span class="usage-value">142K / 1M</span>
+            </div>
+            <div class="usage-bar"><div class="usage-bar-fill" style="width:14.2%"></div></div>
+          </div>
+          <div class="usage-item">
+            <div class="usage-header">
+              <span class="usage-label">Storage</span>
+              <span class="usage-value">2.1 GB / 25 GB</span>
+            </div>
+            <div class="usage-bar"><div class="usage-bar-fill" style="width:8.4%"></div></div>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="billing-card full">
+          <div class="billing-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Payment Method
+          </div>
+          <div class="payment-method">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="var(--accent)" stroke-width="1.5"/><circle cx="9" cy="12" r="4" fill="var(--accent)" opacity="0.3"/><circle cx="15" cy="12" r="4" fill="var(--accent)" opacity="0.3"/></svg>
+            <div>
+              <div class="payment-card-brand">Visa</div>
+              <div class="payment-card-number">•••• 4242</div>
+            </div>
+            <div class="payment-expiry">Expires 08/27</div>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;">Edit</button>
+          </div>
+          <div style="margin-top:12px;font-size:0.82rem;color:var(--muted);">
+            Next billing date: <strong style="color:var(--text);">July 1, 2026</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stripe Checkout CTA -->
+      <div class="stripe-cta">
+        <div class="stripe-cta-info">
+          <h4>⚡ Powered by Stripe</h4>
+          <p>Your payments are processed securely through Stripe. Upgrade, downgrade, or cancel anytime.</p>
+        </div>
+        <button class="btn btn-primary" onclick="stripeCheckout()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 9 16 9 16 19 6"/></svg>
+          Manage Billing
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS SECTION ===== -->
+    <div class="page-section" id="section-settings">
+      <!-- General -->
+      <div class="settings-card">
+        <div class="settings-card-title">General</div>
+        <div class="settings-card-desc">Manage your account and organization settings.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Organization Name</label>
+            <input class="form-input" type="text" value="Acme Corp" placeholder="Enter name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Business Email</label>
+            <input class="form-input" type="email" value="admin@acme.co" placeholder="Enter email">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Website</label>
+          <input class="form-input" type="url" value="https://acme.co" placeholder="https://">
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-card">
+        <div class="settings-card-title">Notifications</div>
+        <div class="settings-card-desc">Configure how you receive updates about your agents.</div>
+        <div class="form-toggle">
+          <div class="form-toggle-info">
+            <div class="form-toggle-label">Email Notifications</div>
+            <div class="form-toggle-desc">Daily digest of agent activity and errors</div>
+          </div>
+          <div class="toggle-switch on" onclick="this.classList.toggle('on')">
+            <div class="knob"></div>
+          </div>
+        </div>
+        <div class="form-toggle">
+          <div class="form-toggle-info">
+            <div class="form-toggle-label">Error Alerts</div>
+            <div class="form-toggle-desc">Immediate notification when an agent goes offline or errors</div>
+          </div>
+          <div class="toggle-switch on" onclick="this.classList.toggle('on')">
+            <div class="knob"></div>
+          </div>
+        </div>
+        <div class="form-toggle">
+          <div class="form-toggle-info">
+            <div class="form-toggle-label">Weekly Reports</div>
+            <div class="form-toggle-desc">Receive a weekly PDF report with metrics and insights</div>
+          </div>
+          <div class="toggle-switch" onclick="this.classList.toggle('on')">
+            <div class="knob"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- API -->
+      <div class="settings-card">
+        <div class="settings-card-title">API Keys</div>
+        <div class="settings-card-desc">Manage API keys for programmatic access to your agents.</div>
+        <div class="form-group">
+          <label class="form-label">Production Key</label>
+          <div style="display:flex;gap:8px;">
+            <input class="form-input" type="text" value="sk_strm_prod_••••••••••••••a3f2" readonly style="font-family:'DM Mono',monospace;font-size:0.8rem;">
+            <button class="btn btn-outline btn-sm">Copy</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Development Key</label>
+          <div style="display:flex;gap:8px;">
+            <input class="form-input" type="text" value="sk_strm_dev_••••••••••••••b8c1" readonly style="font-family:'DM Mono',monospace;font-size:0.8rem;">
+            <button class="btn btn-outline btn-sm">Copy</button>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm">+ Generate New Key</button>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="settings-card" style="border-color:rgba(239,68,68,0.2);">
+        <div class="settings-card-title" style="color:var(--red);">Danger Zone</div>
+        <div class="settings-card-desc">Irreversible account actions.</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" style="border-color:rgba(239,68,68,0.3);color:var(--red);">Deactivate Account</button>
+          <button class="btn btn-outline btn-sm" style="border-color:rgba(239,68,68,0.3);color:var(--red);">Delete Organization</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// Section switching
+function switchSection(name) {
+  // Hide all sections
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  // Show target
+  const target = document.getElementById('section-' + name);
+  if (target) target.classList.add('active');
+
+  // Update nav items
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navBtn = document.querySelector('.nav-item[data-section="' + name + '"]');
+  if (navBtn) navBtn.classList.add('active');
+
+  // Update page title
+  const titles = { dashboard: 'Dashboard', agents: 'Agents', billing: 'Billing', settings: 'Settings' };
+  document.getElementById('pageTitle').textContent = titles[name] || 'Dashboard';
+
+  // Close sidebar on mobile
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// Close sidebar on outside click (mobile)
+document.addEventListener('click', function(e) {
+  const sidebar = document.getElementById('sidebar');
+  const hamburger = document.getElementById('hamburger');
+  if (window.innerWidth <= 768 &&
+      !sidebar.contains(e.target) &&
+      !hamburger.contains(e.target) &&
+      sidebar.classList.contains('open')) {
+    sidebar.classList.remove('open');
+  }
+});
+
+// Stripe checkout CTA
+function stripeCheckout() {
+  // Simulate redirect to Stripe Customer Portal
+  const btn = document.querySelector('.stripe-cta .btn');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = 'Redirecting…';
+  btn.disabled = true;
+  btn.style.opacity = '0.7';
+
+  setTimeout(() => {
+    // In production this would be: window.location.href = 'https://billing.stripe.com/...'
+    alert('🛒 Stripe Customer Portal\n\nIn production, this would redirect you to the Stripe hosted billing portal where you can:\n\n• View & update your payment method\n• Download invoices\n• Upgrade/downgrade your plan\n• View billing history');
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }, 1200);
+}
+
+// Animated usage bars on billing section load
+const billingObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.usage-bar-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0%';
+        requestAnimationFrame(() => {
+          bar.style.width = w;
+        });
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+const billingSection = document.getElementById('section-billing');
+if (billingSection) billingObserver.observe(billingSection);
+
+// Smooth reveal for stat cards on load
+window.addEventListener('load', () => {
+  document.querySelectorAll('.stat-card').forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(16px)';
+    setTimeout(() => {
+      card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 100 + i * 80);
+  });
+});
+</script>
+
+</body>
+</html>
